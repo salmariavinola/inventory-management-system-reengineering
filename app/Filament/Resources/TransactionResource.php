@@ -81,13 +81,9 @@ class TransactionResource extends Resource
                                         Select::make('attribute_value_id')
                                             ->label('Attributes')
                                             ->options(function (Get $get) {
-                                                $product_id = $get('../../product_id');
-                                                if ($product_id) {
-                                                    return Product::find($product_id)
-                                                        ->attributeProducts()
-                                                        ->with('attributeValue:id,value_name')
-                                                        ->get()
-                                                        ->pluck('attributeValue.value_name', 'attributeValue.id');
+                                                $productId = $get('../../product_id');
+                                                if ($productId) {
+                                                    return Product::find($productId)->attributeValueOptions();
                                                 }
                                             })
                                     ])
@@ -99,11 +95,7 @@ class TransactionResource extends Resource
 
                     ])
                     ->mutateRelationshipDataBeforeCreateUsing(function (array $data): array {
-                        $product = Product::find($data['product_id']);
-
-                        $product->quantity = $product->quantity + $data['quantity'];
-
-                        $product->save();
+                        Product::find($data['product_id'])->increaseStock($data['quantity']);
 
                         return $data;
                     })
