@@ -30,10 +30,10 @@ class ExpenseResource extends Resource
 
     protected static ?string $navigationGroup = 'Accounts';
 
+    public const INSUFFICIENT_BALANCE_MESSAGE = 'You do not have suffcient balance in your account';
+
     public static function form(Form $form): Form
     {
-        $isCreate = $form->getOperation() === "create";
-
         return $form
             ->schema([
                 Section::make([
@@ -53,20 +53,10 @@ class ExpenseResource extends Resource
                         ->required(),
                     TextInput::make('amount')
                         ->rules([
-                            fn (Get $get, string $operation, ?Model $record): Closure => function (string $attribute, $value, Closure $fail) use ($get, $operation, $record) {
-                                $account_id = $get('account_id');
-                                if ($account_id) {
-                                    $account = Account::find($account_id);
-                                    $balance = 0;
-                                    if ($operation == 'create')
-                                        $balance = $account->balance;
-                                    else
-                                        $balance = $account->balance + Expense::where('id', $record->id)->value('amount');
-                                    if ($balance < $value) {
-                                        $fail("You do not have suffcient balance in your account");
-                                    }
-                                }
-                            },
+                            fn (Get $get, string $operation, ?Model $record): Closure => self::sufficientBalanceRule(
+                                $get,
+                                $operation === 'create' ? null : $record,
+                            ),
                         ])
                         ->required()
                         ->numeric(),
@@ -117,6 +107,24 @@ class ExpenseResource extends Resource
         return [
             //
         ];
+    }
+
+    /**
+     * Aturan validasi: nominal pengeluaran tidak boleh melebihi saldo akun yang tersedia.
+     * Saat edit, nominal lama pengeluaran itu dihitung sebagai saldo tersedia.
+     */
+    private static function sufficientBalanceRule(Get $get, ?Expense $editedExpense): Closure
+    {
+        return function (string $attribute, $value, Closure $fail) use ($get, $editedExpense) {
+            $accountId = $get('account_id');
+            if (! $accountId) {
+                return;
+            }
+
+            if (Account::find($accountId)->balanceAvailableForExpense($editedExpense) < $value) {
+                $fail(self::INSUFFICIENT_BALANCE_MESSAGE);
+            }
+        };
     }
 
     public static function getPages(): array
