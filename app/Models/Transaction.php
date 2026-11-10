@@ -33,4 +33,25 @@ class Transaction extends Model
     {
         return $this->hasMany(Payment::class);
     }
+
+    /**
+     * Jumlah yang sudah dibayar untuk pembelian ini.
+     */
+    public function paidAmount()
+    {
+        return $this->payments->sum('amount');
+    }
+
+    /**
+     * Sisa tagihan: total dikurangi yang sudah dibayar.
+     */
+    public function dueAmount()
+    {
+        return $this->total - $this->paidAmount();
+    }
+
+    public function isFullyPaid(): bool
+    {
+        return $this->dueAmount() == 0;
+    }
 }
