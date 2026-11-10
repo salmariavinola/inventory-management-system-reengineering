@@ -41,4 +41,22 @@ class Account extends Model
     {
         return $this->hasMany(Payment::class);
     }
+
+    /**
+     * Menambah saldo, misalnya saat deposit dicatat.
+     */
+    public function increaseBalance($amount): void
+    {
+        $this->balance += $amount;
+        $this->save();
+    }
+
+    /**
+     * Mengurangi saldo, misalnya saat pembayaran atau pengeluaran dicatat.
+     */
+    public function decreaseBalance($amount): void
+    {
+        $this->balance -= $amount;
+        $this->save();
+    }
 }

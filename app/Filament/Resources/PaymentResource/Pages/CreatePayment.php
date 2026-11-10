@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\PaymentResource\Pages;
 
 use App\Filament\Resources\PaymentResource;
-use App\Models\Account;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreatePayment extends CreateRecord
@@ -23,10 +22,6 @@ class CreatePayment extends CreateRecord
 
     protected function afterCreate() : void
     {
-        $payment = $this->record;
-
-        $account = Account::find($payment->account_id);
-        $account->balance -= $payment->amount;
-        $account->save();
+        $this->record->account->decreaseBalance($this->record->amount);
     }
 }
