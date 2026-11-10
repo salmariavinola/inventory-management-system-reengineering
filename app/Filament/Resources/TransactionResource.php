@@ -99,32 +99,18 @@ class TransactionResource extends Resource
                         return $data;
                     })
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set) {
-                        self::updateTotals($get, $set);
-                    })
+                    ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotals($get, $set))
                     ->columnSpanFull()
                     ->addActionLabel('Add Product'),
 
                 Section::make([
-                    TextInput::make('delivery_cost')
-                        ->numeric()
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(function (Get $get, Set $set) {
-                            self::updateTotals($get, $set);
-                        })->default(0),
-                    TextInput::make('discount')
-                        ->numeric()
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(function (Get $get, Set $set) {
-                            self::updateTotals($get, $set);
-                        })->default(0),
+                    self::totalAdjustmentInput('delivery_cost'),
+                    self::totalAdjustmentInput('discount'),
                     TextInput::make('total')
                         ->numeric()
                         ->readOnly()
                         ->prefix('$')
-                        ->afterStateHydrated(function (Get $get, Set $set) {
-                            self::updateTotals($get, $set);
-                        }),
+                        ->afterStateHydrated(fn (Get $get, Set $set) => self::updateTotals($get, $set)),
                 ])->columns(3),
 
             ]);
@@ -238,12 +224,22 @@ class TransactionResource extends Resource
 
     public static function updateTotals(Get $get, Set $set): void
     {
-        $selectedProducts = collect($get('productTransactions'))->filter(fn ($item) => !empty($item['product_id']) && !empty($item['quantity']));
+        $set('total', Transaction::calculateTotal(
+            $get('productTransactions'),
+            $get('delivery_cost'),
+            $get('discount'),
+        ));
+    }
 
-        $subtotal = $selectedProducts->reduce(function ($subtotal, $product) {
-            return $subtotal + ($product['unit_price'] * $product['quantity']);
-        }, 0);
-
-        $set('total', number_format($subtotal + $get('delivery_cost') - $get('discount'), 2, '.', ''));
+    /**
+     * Input ongkir / diskon yang menghitung ulang total setiap kali nilainya berubah.
+     */
+    private static function totalAdjustmentInput(string $name): TextInput
+    {
+        return TextInput::make($name)
+            ->numeric()
+            ->live(onBlur: true)
+            ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotals($get, $set))
+            ->default(0);
     }
 }

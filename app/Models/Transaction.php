@@ -54,4 +54,17 @@ class Transaction extends Model
     {
         return $this->dueAmount() == 0;
     }
+
+    /**
+     * Total pembelian = subtotal produk + ongkir - diskon, dalam format 2 desimal.
+     * Baris yang belum berisi produk atau jumlah diabaikan.
+     */
+    public static function calculateTotal($productRows, $deliveryCost, $discount): string
+    {
+        $subtotal = collect($productRows)
+            ->filter(fn ($row) => ! empty($row['product_id']) && ! empty($row['quantity']))
+            ->reduce(fn ($sum, $row) => $sum + ($row['unit_price'] * $row['quantity']), 0);
+
+        return number_format($subtotal + $deliveryCost - $discount, 2, '.', '');
+    }
 }
