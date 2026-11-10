@@ -4,7 +4,6 @@ namespace App\Filament\Resources\ExpenseResource\Pages;
 
 use App\Filament\Resources\ExpenseResource;
 use App\Models\Account;
-use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateExpense extends CreateRecord
