@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\ExpenseResource\Pages;
 use App\Models\Account;
 use App\Models\Expense;
@@ -84,10 +85,7 @@ class ExpenseResource extends Resource
                 TextColumn::make('paymentMethod.name'),
                 TextColumn::make('description'),
 
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TimestampColumns::column('updated_at'),
             ])
             ->filters([
                 //

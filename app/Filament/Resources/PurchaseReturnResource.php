@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\PurchaseReturnResource\Pages;
 use App\Models\PurchaseReturn;
 use Filament\Forms;
@@ -48,14 +49,7 @@ class PurchaseReturnResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('reason')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...TimestampColumns::make(),
             ])
             ->filters([
                 //

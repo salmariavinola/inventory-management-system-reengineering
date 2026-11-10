@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\UnitTypeResource\Pages;
 use App\Models\UnitType;
 use Filament\Forms;
@@ -40,13 +41,7 @@ class UnitTypeResource extends Resource
                 TextColumn::make('products.name')
                     ->listWithLineBreaks()
                     ->bulleted(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...TimestampColumns::make(null, true),
             ])
             ->filters([
                 //

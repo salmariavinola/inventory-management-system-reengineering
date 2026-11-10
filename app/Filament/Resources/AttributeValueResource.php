@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\AttributeValueResource\Pages;
 use App\Models\AttributeValue;
 use Filament\Forms;
@@ -45,12 +46,7 @@ class AttributeValueResource extends Resource
                 TextColumn::make('value_name')
                 ->label('Value')
                     ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable(),
+                ...TimestampColumns::make(null, null),
             ])
             ->filters([
                 //
