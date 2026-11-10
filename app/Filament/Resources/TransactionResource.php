@@ -27,7 +27,6 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 
 class TransactionResource extends Resource
 {
@@ -155,11 +154,11 @@ class TransactionResource extends Resource
                 ])->alignCenter(),
                 TextColumn::make('paid')
                     ->label('Paid')
-                    ->state(fn (Model $record) => $record->payments->sum('amount'))
+                    ->state(fn (Transaction $record) => $record->paidAmount())
                     ->numeric(),
                 TextColumn::make('due')
                     ->label('Due')
-                    ->state(fn (Model $record) => $record->total - $record->payments->sum('amount'))
+                    ->state(fn (Transaction $record) => $record->dueAmount())
                     ->numeric(),
                 TextColumn::make('total')
                     ->label('Grand Total')
@@ -210,7 +209,7 @@ class TransactionResource extends Resource
                 Action::make('pay')
                     ->url(fn (Transaction $record): string => PaymentResource::getUrl('create', ['transaction_id' => $record->id]))
                     ->openUrlInNewTab()
-                    ->hidden(fn (Model $record) => $record->total - $record->payments->sum('amount') == 0)
+                    ->hidden(fn (Transaction $record) => $record->isFullyPaid())
                     ->icon('heroicon-m-currency-bangladeshi'),
                 EditAction::make(),
             ])
