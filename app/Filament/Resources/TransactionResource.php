@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\TransactionResource\Pages;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Services\TransactionTotalCalculator;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
@@ -52,80 +53,9 @@ class TransactionResource extends Resource
                     ->relationship('supplier', 'name')
                     ->required(),
 
+                self::productsRepeater(),
 
-
-                Repeater::make('productTransactions')
-                    ->label('Products')
-                    ->relationship()
-                    ->schema([
-                        Split::make([
-                            Section::make([
-                                Select::make('product_id')
-                                    ->relationship('product', 'name')
-                                    ->required()
-                                    ->live(),
-                                TextInput::make('quantity')
-                                    ->required()
-                                    ->numeric(),
-                                TextInput::make('unit_price')
-                                    ->required()
-                                    ->numeric()
-                                    ->prefix('$'),
-                            ]),
-                            Section::make([
-                                Repeater::make('attributeValueProductTransactions')
-                                    ->label('')
-                                    ->relationship()
-                                    ->schema([
-                                        Select::make('attribute_value_id')
-                                            ->label('Attributes')
-                                            ->options(function (Get $get) {
-                                                $productId = $get('../../product_id');
-                                                if ($productId) {
-                                                    return Product::find($productId)->attributeValueOptions();
-                                                }
-                                            })
-                                    ])
-                                    ->defaultItems(0)
-                                    ->addActionLabel('Add Attribute'),
-                            ])
-                        ])
-
-
-                    ])
-                    ->mutateRelationshipDataBeforeCreateUsing(function (array $data): array {
-                        Product::find($data['product_id'])->increaseStock($data['quantity']);
-
-                        return $data;
-                    })
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set) {
-                        self::updateTotals($get, $set);
-                    })
-                    ->columnSpanFull()
-                    ->addActionLabel('Add Product'),
-
-                Section::make([
-                    TextInput::make('delivery_cost')
-                        ->numeric()
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(function (Get $get, Set $set) {
-                            self::updateTotals($get, $set);
-                        })->default(0),
-                    TextInput::make('discount')
-                        ->numeric()
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(function (Get $get, Set $set) {
-                            self::updateTotals($get, $set);
-                        })->default(0),
-                    TextInput::make('total')
-                        ->numeric()
-                        ->readOnly()
-                        ->prefix('$')
-                        ->afterStateHydrated(function (Get $get, Set $set) {
-                            self::updateTotals($get, $set);
-                        }),
-                ])->columns(3),
+                self::costSection(),
 
             ]);
     }
@@ -137,21 +67,7 @@ class TransactionResource extends Resource
                 TextColumn::make('supplier.name')
                     ->numeric()
                     ->sortable(),
-                ColumnGroup::make('Product', [
-                    TextColumn::make('productTransactions.product.name')
-                        ->label('Name')
-                        ->listWithLineBreaks(),
-                    TextColumn::make('productTransactions.quantity')
-                        ->label('Quantity')
-                        ->numeric()
-                        ->listWithLineBreaks(),
-                    TextColumn::make('productTransactions.product.unitType.name')
-                        ->label('Unit')
-                        ->listWithLineBreaks(),
-                    TextColumn::make('productTransactions.AttributeValueProductTransactions.attributeValue.value_name')
-                        ->label('Attribute')
-                        ->listWithLineBreaks(),
-                ])->alignCenter(),
+                self::productColumns(),
                 TextColumn::make('paid')
                     ->label('Paid')
                     ->state(fn (Transaction $record) => $record->paidAmount())
@@ -179,31 +95,7 @@ class TransactionResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
 
             ])->defaultSort('transact_at', 'desc')
-            ->filters([
-                Filter::make('transact_at')
-                    ->form([
-                        DatePicker::make('purchase_from'),
-                        DatePicker::make('purchase_until'),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['purchase_from'],
-                                fn (Builder $query, $date): Builder => $query->whereDate('transact_at', '>=', $date),
-                            )
-                            ->when(
-                                $data['purchase_until'],
-                                fn (Builder $query, $date): Builder => $query->whereDate('transact_at', '<=', $date),
-                            );
-                    }),
-                SelectFilter::make('supplier')
-                    ->relationship('supplier', 'name')
-                    ->multiple()
-                    ->searchable(),
-                SelectFilter::make('product')
-                    ->relationship('productTransactions.product', 'name')
-                    ->multiple(),
-            ], layout: FiltersLayout::Modal)
+            ->filters(self::filters(), layout: FiltersLayout::Modal)
             ->actions([
 
                 Action::make('pay')
@@ -218,6 +110,137 @@ class TransactionResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Daftar produk yang dibeli, beserta harga, jumlah, dan atributnya.
+     */
+    private static function productsRepeater(): Repeater
+    {
+        return Repeater::make('productTransactions')
+            ->label('Products')
+            ->relationship()
+            ->schema([
+                Split::make([
+                    Section::make([
+                        Select::make('product_id')
+                            ->relationship('product', 'name')
+                            ->required()
+                            ->live(),
+                        TextInput::make('quantity')
+                            ->required()
+                            ->numeric(),
+                        TextInput::make('unit_price')
+                            ->required()
+                            ->numeric()
+                            ->prefix('$'),
+                    ]),
+                    Section::make([
+                        self::attributesRepeater(),
+                    ])
+                ])
+            ])
+            ->mutateRelationshipDataBeforeCreateUsing(function (array $data): array {
+                Product::find($data['product_id'])->increaseStock($data['quantity']);
+
+                return $data;
+            })
+            ->live(onBlur: true)
+            ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotals($get, $set))
+            ->columnSpanFull()
+            ->addActionLabel('Add Product');
+    }
+
+    /**
+     * Pilihan atribut (misalnya warna atau ukuran) untuk satu baris produk.
+     */
+    private static function attributesRepeater(): Repeater
+    {
+        return Repeater::make('attributeValueProductTransactions')
+            ->label('')
+            ->relationship()
+            ->schema([
+                Select::make('attribute_value_id')
+                    ->label('Attributes')
+                    ->options(function (Get $get) {
+                        $productId = $get('../../product_id');
+                        if ($productId) {
+                            return Product::find($productId)->attributeValueOptions();
+                        }
+                    })
+            ])
+            ->defaultItems(0)
+            ->addActionLabel('Add Attribute');
+    }
+
+    /**
+     * Bagian ongkos kirim, diskon, dan total pembelian.
+     */
+    private static function costSection(): Section
+    {
+        return Section::make([
+            self::totalAdjustmentInput('delivery_cost'),
+            self::totalAdjustmentInput('discount'),
+            TextInput::make('total')
+                ->numeric()
+                ->readOnly()
+                ->prefix('$')
+                ->afterStateHydrated(fn (Get $get, Set $set) => self::updateTotals($get, $set)),
+        ])->columns(3);
+    }
+
+    /**
+     * Kolom-kolom produk pada tabel daftar pembelian.
+     */
+    private static function productColumns(): ColumnGroup
+    {
+        return ColumnGroup::make('Product', [
+            TextColumn::make('productTransactions.product.name')
+                ->label('Name')
+                ->listWithLineBreaks(),
+            TextColumn::make('productTransactions.quantity')
+                ->label('Quantity')
+                ->numeric()
+                ->listWithLineBreaks(),
+            TextColumn::make('productTransactions.product.unitType.name')
+                ->label('Unit')
+                ->listWithLineBreaks(),
+            TextColumn::make('productTransactions.AttributeValueProductTransactions.attributeValue.value_name')
+                ->label('Attribute')
+                ->listWithLineBreaks(),
+        ])->alignCenter();
+    }
+
+    /**
+     * Filter pada tabel daftar pembelian: tanggal, supplier, dan produk.
+     */
+    private static function filters(): array
+    {
+        return [
+            Filter::make('transact_at')
+                ->form([
+                    DatePicker::make('purchase_from'),
+                    DatePicker::make('purchase_until'),
+                ])
+                ->query(function (Builder $query, array $data): Builder {
+                    return $query
+                        ->when(
+                            $data['purchase_from'],
+                            fn (Builder $query, $date): Builder => $query->whereDate('transact_at', '>=', $date),
+                        )
+                        ->when(
+                            $data['purchase_until'],
+                            fn (Builder $query, $date): Builder => $query->whereDate('transact_at', '<=', $date),
+                        );
+                }),
+            SelectFilter::make('supplier')
+                ->relationship('supplier', 'name')
+                ->multiple()
+                ->searchable(),
+            SelectFilter::make('product')
+                ->relationship('productTransactions.product', 'name')
+                ->multiple(),
+        ];
     }
 
     public static function getRelations(): array
@@ -238,12 +261,22 @@ class TransactionResource extends Resource
 
     public static function updateTotals(Get $get, Set $set): void
     {
-        $selectedProducts = collect($get('productTransactions'))->filter(fn ($item) => !empty($item['product_id']) && !empty($item['quantity']));
+        $set('total', TransactionTotalCalculator::calculate(
+            $get('productTransactions'),
+            $get('delivery_cost'),
+            $get('discount'),
+        ));
+    }
 
-        $subtotal = $selectedProducts->reduce(function ($subtotal, $product) {
-            return $subtotal + ($product['unit_price'] * $product['quantity']);
-        }, 0);
-
-        $set('total', number_format($subtotal + $get('delivery_cost') - $get('discount'), 2, '.', ''));
+    /**
+     * Input ongkir / diskon yang menghitung ulang total setiap kali nilainya berubah.
+     */
+    private static function totalAdjustmentInput(string $name): TextInput
+    {
+        return TextInput::make($name)
+            ->numeric()
+            ->live(onBlur: true)
+            ->afterStateUpdated(fn (Get $get, Set $set) => self::updateTotals($get, $set))
+            ->default(0);
     }
 }
