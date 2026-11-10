@@ -56,4 +56,24 @@ class Product extends Model
         return $this->belongsToMany(PurchaseReturn::class)
             ->withPivot('quantity');
     }
+
+    /**
+     * Menambah stok saat produk dibeli dari supplier.
+     */
+    public function increaseStock($quantity): void
+    {
+        $this->quantity = $this->quantity + $quantity;
+        $this->save();
+    }
+
+    /**
+     * Pilihan nilai atribut produk ini, untuk dropdown form: [id => nama nilai].
+     */
+    public function attributeValueOptions()
+    {
+        return $this->attributeProducts()
+            ->with('attributeValue:id,value_name')
+            ->get()
+            ->pluck('attributeValue.value_name', 'attributeValue.id');
+    }
 }
