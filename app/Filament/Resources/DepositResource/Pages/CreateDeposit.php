@@ -4,7 +4,6 @@ namespace App\Filament\Resources\DepositResource\Pages;
 
 use App\Filament\Resources\DepositResource;
 use App\Models\Account;
-use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateDeposit extends CreateRecord
