@@ -2,34 +2,29 @@
 
 namespace App\Filament\Widgets;
 
-use Filament\Widgets\ChartWidget;
+use App\Filament\Support\DateSeriesChart;
 use Illuminate\Support\Facades\DB;
 
-class PurchaseChart extends ChartWidget
+class PurchaseChart extends DateSeriesChart
 {
     protected static ?string $heading = 'Purchase Chart By Date';
-    
+
     protected static ?int $sort = 3;
 
     protected static string $color = 'danger';
 
-    protected function getData(): array
+    protected function totalsByDate(): array
     {
-        $purchases = DB::table('transactions')
+        return DB::table('transactions')
             ->select(DB::raw('DATE(transact_at) as date'), DB::raw('sum(total) as sum'))
             ->groupBy('date')
             ->pluck('sum', 'date')
             ->toArray();
+    }
 
-        return [
-            'datasets' => [
-                [
-                    'label' => 'Purchases',
-                    'data' => array_values($purchases),
-                ],
-            ],
-            'labels' => array_keys($purchases),
-        ];
+    protected function seriesLabel(): string
+    {
+        return 'Purchases';
     }
 
     protected function getType(): string
