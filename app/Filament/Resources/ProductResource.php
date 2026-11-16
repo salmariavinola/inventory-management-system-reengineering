@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\AttributeValue;
 use App\Models\Product;
@@ -91,14 +92,8 @@ class ProductResource extends Resource
                     ->sortable()
                     ->default(0),
                 TextColumn::make('unitType.name'),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TimestampColumns::created(),
+                TimestampColumns::updated(),
             ])
             ->filters([
                 //

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\TransactionResource\Pages;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -85,14 +86,8 @@ class TransactionResource extends Resource
                     ->label('Purchase Date')
                     ->date()
                     ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TimestampColumns::created(),
+                TimestampColumns::updated(),
 
             ])->defaultSort('transact_at', 'desc')
             ->filters(self::filters(), layout: FiltersLayout::Modal)

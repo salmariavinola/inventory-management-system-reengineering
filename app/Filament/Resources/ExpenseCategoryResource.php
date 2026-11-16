@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\ExpenseCategoryResource\Pages;
 use App\Models\ExpenseCategory;
 use Filament\Forms;
@@ -41,14 +42,8 @@ class ExpenseCategoryResource extends Resource
                     ->searchable(),
                 TextColumn::make('expenses_count')
                     ->label('Expenses'),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: false),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TimestampColumns::createdVisible(),
+                TimestampColumns::updated(),
             ])
 
             ->filters([

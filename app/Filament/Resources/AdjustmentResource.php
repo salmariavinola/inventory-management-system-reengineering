@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\AdjustmentResource\Pages;
 use App\Models\Adjustment;
 use Filament\Forms\Components\DatePicker;
@@ -83,14 +84,8 @@ class AdjustmentResource extends Resource
                 TextColumn::make('adjustmentProducts.type')
                     ->label('Type')
                     ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TimestampColumns::created(),
+                TimestampColumns::updated(),
             ])
             ->filters([
                 //

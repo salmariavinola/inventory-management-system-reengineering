@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\DepositResource\Pages;
 use App\Models\Deposit;
 use Filament\Forms\Components\DatePicker;
@@ -73,14 +74,8 @@ class DepositResource extends Resource
                 TextColumn::make('paymentMethod.name')
                     ->numeric()
                     ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TimestampColumns::created(),
+                TimestampColumns::updated(),
             ])
             ->filters([
                 SelectFilter::make('account')
