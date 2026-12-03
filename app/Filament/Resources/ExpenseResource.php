@@ -31,7 +31,7 @@ class ExpenseResource extends Resource
 
     protected static ?string $navigationGroup = 'Accounts';
 
-    public const INSUFFICIENT_BALANCE_MESSAGE = 'You do not have suffcient balance in your account';
+    public const INSUFFICIENT_BALANCE_MESSAGE = 'You do not have sufficient balance in your account';
 
     public static function form(Form $form): Form
     {

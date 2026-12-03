@@ -84,4 +84,25 @@ class Transaction extends Model
         return (float) $this->productTransactions
             ->sum(fn (ProductTransaction $row) => $row->quantity * $row->unit_price);
     }
+
+    /**
+     * Label singkat untuk dropdown, misalnya "PO-00012 · PT Sumber Bangunan".
+     */
+    public function label(): string
+    {
+        return $this->invoiceNumber() . ' · ' . ($this->supplier?->name ?? '-');
+    }
+
+    /**
+     * Jumlah produk yang dibeli dalam pembelian ini, per product_id.
+     *
+     * @return array<int, float>
+     */
+    public function purchasedQuantities(): array
+    {
+        return $this->productTransactions
+            ->groupBy('product_id')
+            ->map(fn ($rows) => (float) $rows->sum('quantity'))
+            ->all();
+    }
 }

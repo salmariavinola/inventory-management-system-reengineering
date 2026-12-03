@@ -5,6 +5,9 @@ namespace App\Filament\Resources;
 use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\AdjustmentResource\Pages;
 use App\Models\Adjustment;
+use App\Models\Product;
+use Closure;
+use Filament\Forms\Get;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -46,7 +49,21 @@ class AdjustmentResource extends Resource
                             ->required()->columnSpan(2),
                         TextInput::make('quantity')
                             ->required()
-                            ->numeric(),
+                            ->numeric()
+                            ->minValue(1)
+                            ->rules([
+                                // Pengurangan tidak boleh membuat stok menjadi minus.
+                                fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                                    if ($get('type') !== 'subtraction' || ! $get('product_id')) {
+                                        return;
+                                    }
+
+                                    $stock = (float) Product::find($get('product_id'))?->quantity;
+                                    if ($value > $stock) {
+                                        $fail("Only {$stock} in stock, cannot subtract more than that.");
+                                    }
+                                },
+                            ]),
                         Select::make('type')
                             ->options([
                                 'addition' => 'Addition',
@@ -55,6 +72,8 @@ class AdjustmentResource extends Resource
                             ->required(),
                     ])
                     ->addActionLabel('Add Product')
+                    // Stok sudah disesuaikan saat dibuat, jadi isi produk tidak diubah lagi saat edit.
+                    ->disabledOn('edit')
                     ->columns(4)
                     ->columnSpanFull(),
                 Textarea::make('reason')

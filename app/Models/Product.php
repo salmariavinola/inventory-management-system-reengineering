@@ -84,6 +84,15 @@ class Product extends Model
     }
 
     /**
+     * Mengurangi stok, misalnya saat barang diretur ke supplier atau dikoreksi turun.
+     */
+    public function decreaseStock($quantity): void
+    {
+        $this->quantity = $this->quantity - $quantity;
+        $this->save();
+    }
+
+    /**
      * Pilihan nilai atribut produk ini, untuk dropdown form: [id => nama nilai].
      */
     public function attributeValueOptions()

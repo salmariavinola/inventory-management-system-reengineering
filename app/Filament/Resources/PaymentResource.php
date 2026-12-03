@@ -4,7 +4,11 @@ namespace App\Filament\Resources;
 
 use App\Filament\Support\TimestampColumns;
 use App\Filament\Resources\PaymentResource\Pages;
+use App\Models\Account;
 use App\Models\Payment;
+use App\Models\Transaction;
+use Closure;
+use Filament\Forms\Get;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -34,7 +38,8 @@ class PaymentResource extends Resource
 
         $form
             ->schema([
-                Hidden::make('transaction_id'),
+                Hidden::make('transaction_id')
+                    ->required(),
 
                 DatePicker::make('payment_date')
                     ->label('Date')
@@ -50,12 +55,41 @@ class PaymentResource extends Resource
 
                 TextInput::make('amount')
                     ->required()
-                    ->numeric(),
+                    ->numeric()
+                    ->minValue(0.01)
+                    ->rules([
+                        fn (Get $get, string $operation): Closure => self::paymentAmountRule($get, $operation),
+                    ]),
 
             ]);
 
 
         return $form;
+    }
+
+    /**
+     * Sebelumnya pembayaran boleh melebihi sisa tagihan dan saldo akun,
+     * sehingga sisa tagihan dan saldo bisa menjadi minus.
+     */
+    private static function paymentAmountRule(Get $get, string $operation): Closure
+    {
+        return function (string $attribute, $value, Closure $fail) use ($get, $operation) {
+            if ($operation !== 'create') {
+                return;
+            }
+
+            $transaction = Transaction::find($get('transaction_id'));
+            if ($transaction && $value > $transaction->dueAmount()) {
+                $fail('The amount is more than the remaining due (' . number_format($transaction->dueAmount(), 2) . ').');
+
+                return;
+            }
+
+            $account = Account::find($get('account_id'));
+            if ($account && $value > $account->balance) {
+                $fail('The account balance is not enough (' . number_format($account->balance, 2) . ').');
+            }
+        };
     }
 
     public static function table(Table $table): Table

@@ -39,7 +39,10 @@ class TransferResource extends Resource
                             ->required(),
                         Select::make('to_warehouse_id')
                             ->relationship(name: 'toWarehouse', titleAttribute: 'name')
-                            ->required(),
+                            ->required()
+                            // Sebelumnya gudang asal dan tujuan boleh sama.
+                            ->different('from_warehouse_id')
+                            ->validationMessages(['different' => 'Choose a different warehouse from the source.']),
                     ])->columns(3),
                 Repeater::make('productTransfer')
                     ->relationship()
@@ -50,7 +53,8 @@ class TransferResource extends Resource
                             ->required(),
                         TextInput::make('quantity')
                             ->required()
-                            ->numeric(),
+                            ->numeric()
+                            ->minValue(1),
                     ])
                     ->addActionLabel('Add Product')
                     ->columns(2)
