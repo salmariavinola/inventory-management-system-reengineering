@@ -26,6 +26,7 @@ class ProductFactory extends Factory
             'unit_type_id' => UnitType::factory(),
             'description' => fake()->sentence(),
             'quantity' => fake()->numberBetween(10, 100),
+            'min_stock' => fake()->numberBetween(5, 20),
             'price' => fake()->numberBetween(100, 10000),
         ];
     }

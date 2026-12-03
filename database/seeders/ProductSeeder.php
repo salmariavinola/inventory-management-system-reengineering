@@ -18,5 +18,12 @@ class ProductSeeder extends Seeder
         Product::factory()->count(100)
             ->has(AttributeProduct::factory()->count(3), 'attributeProducts')
             ->create();
+
+        // Beberapa produk dibuat menipis atau habis supaya fitur stok minimum terlihat saat demo.
+        $contoh = [[0, 10], [3, 10], [5, 15], [8, 12], [2, 5]];
+        foreach (Product::orderBy('id')->limit(count($contoh))->get() as $i => $product) {
+            [$quantity, $minStock] = $contoh[$i];
+            $product->update(['quantity' => $quantity, 'min_stock' => $minStock]);
+        }
     }
 }
