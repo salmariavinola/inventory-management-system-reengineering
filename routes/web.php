@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PurchaseInvoiceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,3 +17,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Faktur pembelian (re-engineering RE4). Hanya untuk pengguna yang sudah login.
+Route::middleware('auth')
+    ->get('/purchases/{transaction}/invoice', PurchaseInvoiceController::class)
+    ->name('purchases.invoice');

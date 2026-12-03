@@ -26,5 +26,12 @@ class TransactionSeeder extends Seeder
                     ),
                 'productTransactions'
             )->create();
+
+        // Total dihitung ulang dari produknya supaya faktur pembelian (RE4) konsisten.
+        foreach (Transaction::with('productTransactions')->get() as $transaction) {
+            $transaction->update([
+                'total' => $transaction->subtotal() + $transaction->delivery_cost - $transaction->discount,
+            ]);
+        }
     }
 }

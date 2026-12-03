@@ -67,4 +67,21 @@ class Transaction extends Model
 
         return number_format($subtotal + $deliveryCost - $discount, 2, '.', '');
     }
+
+    /**
+     * Nomor faktur yang mudah dibaca, misalnya PO-00012.
+     */
+    public function invoiceNumber(): string
+    {
+        return 'PO-' . str_pad((string) $this->getKey(), 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Jumlah harga produk sebelum ongkos kirim dan diskon.
+     */
+    public function subtotal(): float
+    {
+        return (float) $this->productTransactions
+            ->sum(fn (ProductTransaction $row) => $row->quantity * $row->unit_price);
+    }
 }

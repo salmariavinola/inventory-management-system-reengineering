@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Transaction;
+use Filament\Tables\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
@@ -38,6 +39,14 @@ class LatestPurchases extends BaseWidget
                     ->formatStateUsing(fn ($state): string => $state > 0 ? StatsOverview::money((float) $state) : 'Paid')
                     ->badge()
                     ->color(fn (Transaction $record): string => $record->isFullyPaid() ? 'success' : 'danger'),
+            ])
+            ->actions([
+                Action::make('invoice')
+                    ->label('Invoice')
+                    ->icon('heroicon-m-printer')
+                    ->iconButton()
+                    ->url(fn (Transaction $record): string => route('purchases.invoice', $record))
+                    ->openUrlInNewTab(),
             ]);
     }
 }

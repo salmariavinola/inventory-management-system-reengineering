@@ -23,6 +23,7 @@ use Filament\Tables\Actions\EditAction;
 use Filament\Tables\Columns\ColumnGroup;
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\ActionsPosition;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -191,8 +192,14 @@ class TransactionResource extends Resource
                     ->openUrlInNewTab()
                     ->hidden(fn (Transaction $record) => $record->isFullyPaid())
                     ->icon('heroicon-m-currency-bangladeshi'),
+                Action::make('invoice')
+                    ->label('Invoice')
+                    ->icon('heroicon-m-printer')
+                    ->color('gray')
+                    ->url(fn (Transaction $record): string => route('purchases.invoice', $record))
+                    ->openUrlInNewTab(),
                 EditAction::make(),
-            ])
+            ], position: ActionsPosition::BeforeColumns)
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),

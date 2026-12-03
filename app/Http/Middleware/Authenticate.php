@@ -12,6 +12,7 @@ class Authenticate extends Middleware
      */
     protected function redirectTo(Request $request): ?string
     {
-        return $request->expectsJson() ? null : route('login');
+        // Aplikasi ini hanya punya halaman login milik panel admin Filament.
+        return $request->expectsJson() ? null : route('filament.admin.auth.login');
     }
 }
