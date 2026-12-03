@@ -125,6 +125,12 @@ class TransactionResource extends Resource
                 TextColumn::make('supplier.name')
                     ->numeric()
                     ->sortable(),
+                // Status pembayaran diletakkan di depan supaya langsung terlihat.
+                TextColumn::make('payment_status')
+                    ->label('Status')
+                    ->state(fn (Transaction $record): string => Transaction::PAYMENT_STATUSES[$record->paymentStatus()]['label'])
+                    ->badge()
+                    ->color(fn (Transaction $record): string => Transaction::PAYMENT_STATUSES[$record->paymentStatus()]['color']),
                 ColumnGroup::make('Product', [
                     TextColumn::make('productTransactions.product.name')
                         ->label('Name')

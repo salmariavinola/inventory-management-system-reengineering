@@ -6,6 +6,7 @@ use App\Filament\Resources\ProductResource;
 use App\Models\Product;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
 
@@ -20,26 +21,25 @@ class LowStockProducts extends BaseWidget
     {
         return $table
             ->heading('Products to restock')
-            ->description('Quantity at or below the minimum stock.')
+            ->description('Quantity at or below the minimum stock. Type a new minimum to change it.')
             ->query(Product::query()->needsRestock()->orderByRaw('COALESCE(quantity, 0)'))
             ->columns([
                 TextColumn::make('name')
-                    ->limit(24)
+                    ->limit(22)
                     ->tooltip(fn (Product $record): string => $record->name),
                 TextColumn::make('quantity')
                     ->label('Stock')
                     ->numeric()
                     ->default(0)
                     ->badge()
-                    ->color(fn (Product $record): string => $record->stockStatusColor()),
-                TextColumn::make('min_stock')
+                    ->color(fn (Product $record): string => $record->stockStatusColor())
+                    ->tooltip(fn (Product $record): string => $record->stockStatusLabel()),
+                // Batas minimum bisa langsung diketik di sini, tanpa membuka form produk.
+                TextInputColumn::make('min_stock')
                     ->label('Min.')
-                    ->numeric(),
-                TextColumn::make('stock_status')
-                    ->label('Status')
-                    ->state(fn (Product $record): string => $record->stockStatusLabel())
-                    ->badge()
-                    ->color(fn (Product $record): string => $record->stockStatusColor()),
+                    ->type('number')
+                    ->rules(['required', 'numeric', 'min:0'])
+                    ->width('6rem'),
             ])
             ->actions([
                 Action::make('open')

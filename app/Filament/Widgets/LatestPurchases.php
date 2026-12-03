@@ -38,7 +38,7 @@ class LatestPurchases extends BaseWidget
                     ->state(fn (Transaction $record) => $record->dueAmount())
                     ->formatStateUsing(fn ($state): string => $state > 0 ? StatsOverview::money((float) $state) : 'Paid')
                     ->badge()
-                    ->color(fn (Transaction $record): string => $record->isFullyPaid() ? 'success' : 'danger'),
+                    ->color(fn (Transaction $record): string => Transaction::PAYMENT_STATUSES[$record->paymentStatus()]['color']),
             ])
             ->actions([
                 Action::make('invoice')

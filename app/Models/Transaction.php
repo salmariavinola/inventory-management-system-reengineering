@@ -87,6 +87,24 @@ class Transaction extends Model
         return number_format($subtotal + $deliveryCost - $discount, 2, '.', '');
     }
 
+    public const PAYMENT_STATUSES = [
+        'unpaid' => ['label' => 'Unpaid', 'color' => 'danger'],
+        'partial' => ['label' => 'Partially paid', 'color' => 'warning'],
+        'paid' => ['label' => 'Paid', 'color' => 'success'],
+    ];
+
+    /**
+     * Status pembayaran: belum dibayar, dibayar sebagian, atau lunas.
+     */
+    public function paymentStatus(): string
+    {
+        if ($this->isFullyPaid() || $this->dueAmount() < 0) {
+            return 'paid';
+        }
+
+        return $this->paidAmount() > 0 ? 'partial' : 'unpaid';
+    }
+
     /**
      * Nomor faktur yang mudah dibaca, misalnya PO-00012.
      */
