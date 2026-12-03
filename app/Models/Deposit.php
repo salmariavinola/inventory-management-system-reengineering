@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\SyncsAccountBalance;
 use Illuminate\Database\Eloquent\Model;
 
 class Deposit extends Model
 {
-    use HasFactory;
+    use HasFactory, SyncsAccountBalance;
 
     protected $fillable = [
         'account_id',
@@ -33,5 +34,10 @@ class Deposit extends Model
     {
         return $this->belongsTo(DepositCategory::class, 'deposit_category_id', 'id')
             ->select('id', 'name');
+    }
+
+    protected function balanceDirection(): int
+    {
+        return 1;
     }
 }

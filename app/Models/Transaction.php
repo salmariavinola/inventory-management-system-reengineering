@@ -9,6 +9,20 @@ class Transaction extends Model
 {
     use HasFactory;
 
+    /**
+     * Menghapus pembelian lewat model (bukan cascade database) supaya retur, pembayaran,
+     * dan baris produknya ikut mengembalikan stok dan saldo.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Transaction $transaction) {
+            $transaction->purchaseReturns()->get()->each->delete();
+            $transaction->payments()->get()->each->delete();
+            $transaction->productTransactions()->get()->each->delete();
+        });
+    }
+
+
     protected $fillable = [
         'supplier_id',
         'transact_at',
@@ -32,6 +46,11 @@ class Transaction extends Model
     public function payments()
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function purchaseReturns()
+    {
+        return $this->hasMany(PurchaseReturn::class);
     }
 
     /**

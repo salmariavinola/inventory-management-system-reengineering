@@ -46,6 +46,9 @@ class AdminPanelProvider extends PanelProvider
                 'danger' => Color::Rose,
             ])
             ->maxContentWidth(MaxWidth::Full)
+            // Setiap simpan dan hapus dibungkus transaksi database: kalau gagal di tengah,
+            // stok, saldo, dan data tidak tersimpan setengah-setengah.
+            ->databaseTransactions()
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => view('filament.theme')->render(),

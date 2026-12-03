@@ -9,6 +9,19 @@ class PurchaseReturn extends Model
 {
     use HasFactory;
 
+    /**
+     * Retur yang dihapus mengembalikan stok yang tadinya dikurangi.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (PurchaseReturn $return) {
+            foreach ($return->purchaseReturnProducts()->with('product')->get() as $row) {
+                $row->product?->increaseStock((float) $row->quantity);
+            }
+        });
+    }
+
+
     protected $fillable = [
         'transaction_id',
         'quantity',

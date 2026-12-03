@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\SyncsAccountBalance;
 use Illuminate\Database\Eloquent\Model;
 
 class Expense extends Model
 {
-    use HasFactory;
+    use HasFactory, SyncsAccountBalance;
 
     protected $fillable = [
         'expense_category_id',
@@ -33,5 +34,10 @@ class Expense extends Model
     {
         return $this->belongsTo(PaymentMethod::class, 'payment_method_id', 'id')
             ->select('id', 'name');
+    }
+
+    protected function balanceDirection(): int
+    {
+        return -1;
     }
 }

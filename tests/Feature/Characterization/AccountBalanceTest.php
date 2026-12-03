@@ -130,7 +130,8 @@ class AccountBalanceTest extends CharacterizationTestCase
 
     /**
      * Saat edit, batasnya = saldo sekarang + nominal lama pengeluaran itu.
-     * Perilaku lama yang dicatat: edit TIDAK menyesuaikan saldo akun.
+     * Perilaku lama: edit TIDAK menyesuaikan saldo akun (saldo tetap 100).
+     * Diubah pada re-engineering RE6: saldo ikut disesuaikan, 100 - (180 - 80) = 0.
      */
     public function test_edit_pengeluaran_memakai_saldo_ditambah_nominal_lama(): void
     {
@@ -142,7 +143,7 @@ class AccountBalanceTest extends CharacterizationTestCase
             ->assertHasNoFormErrors();
 
         $this->assertEquals(180, (float) $expense->fresh()->amount);
-        $this->assertEquals(100, (float) $this->account->fresh()->balance);
+        $this->assertEquals(0, (float) $this->account->fresh()->balance);
     }
 
     public function test_edit_pengeluaran_melebihi_batas_ditolak(): void

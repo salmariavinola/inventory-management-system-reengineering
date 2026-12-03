@@ -9,6 +9,27 @@ class ProductTransaction extends Model
 {
     use HasFactory;
 
+    /**
+     * Stok produk mengikuti baris pembelian. Penambahan saat baris dibuat sudah dilakukan
+     * di form pembelian; di sini edit dan hapus baris ikut menyesuaikan stok.
+     */
+    protected static function booted(): void
+    {
+        static::updating(function (ProductTransaction $row) {
+            if (! $row->isDirty(['product_id', 'quantity'])) {
+                return;
+            }
+
+            Product::find($row->getOriginal('product_id'))?->decreaseStock((float) $row->getOriginal('quantity'));
+            Product::find($row->product_id)?->increaseStock((float) $row->quantity);
+        });
+
+        static::deleting(function (ProductTransaction $row) {
+            Product::find($row->getOriginal('product_id'))?->decreaseStock((float) $row->getOriginal('quantity'));
+        });
+    }
+
+
     protected $table = 'product_transaction';
 
     protected $fillable = [
