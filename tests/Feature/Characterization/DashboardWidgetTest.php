@@ -53,17 +53,26 @@ class DashboardWidgetTest extends CharacterizationTestCase
         }
     }
 
+    /**
+     * Diubah pada re-engineering RE3: label kartu diganti dan angka ditampilkan
+     * dalam format uang. Nilai yang dihitung tetap sama seperti sebelumnya.
+     */
     public function test_ringkasan_dashboard(): void
     {
         $stats = $this->callProtected(new StatsOverview(), 'getStats');
 
         $nilai = [];
         foreach ($stats as $stat) {
-            $nilai[$stat->getLabel()] = (float) $stat->getValue();
+            $nilai[$stat->getLabel()] = $stat->getValue();
         }
 
-        $this->assertEquals(
-            ['Purchased' => 1750, 'Paid' => 175, 'Due' => 1575, 'Deposited' => 540],
+        $this->assertSame(
+            [
+                'Total purchases' => '$1,750.00',
+                'Paid to suppliers' => '$175.00',
+                'Outstanding due' => '$1,575.00',
+                'Total deposits' => '$540.00',
+            ],
             $nilai,
         );
     }
@@ -93,14 +102,18 @@ class DashboardWidgetTest extends CharacterizationTestCase
         $this->assertCount(2, array_unique($data['datasets'][0]['backgroundColor']));
     }
 
+    /**
+     * Diubah pada re-engineering RE3: dua tabel baru (urutan 2 dan 3) disisipkan
+     * setelah kartu ringkasan, sehingga grafik bergeser ke urutan 4 sampai 7.
+     */
     public function test_judul_dan_urutan_widget_tetap(): void
     {
         $harapan = [
             StatsOverview::class => [null, 1, null],
-            DepositByDateChart::class => ['Deposit Chart By Date', 2, 'success'],
-            PurchaseChart::class => ['Purchase Chart By Date', 3, 'danger'],
-            PaymentChart::class => ['Payment Chart By Date', 4, 'info'],
-            SupplierPaymentChart::class => ['Supplier Payment', 5, 'primary'],
+            DepositByDateChart::class => ['Deposit Chart By Date', 4, 'success'],
+            PurchaseChart::class => ['Purchase Chart By Date', 5, 'danger'],
+            PaymentChart::class => ['Payment Chart By Date', 6, 'info'],
+            SupplierPaymentChart::class => ['Supplier Payment', 7, 'primary'],
         ];
 
         foreach ($harapan as $kelas => [$judul, $urutan, $warna]) {

@@ -9,7 +9,7 @@ class PurchaseChart extends SumByDateChart
 {
     protected static ?string $heading = 'Purchase Chart By Date';
 
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 5;
 
     protected static string $color = 'danger';
 

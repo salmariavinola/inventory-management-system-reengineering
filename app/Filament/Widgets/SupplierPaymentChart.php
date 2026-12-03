@@ -11,7 +11,9 @@ class SupplierPaymentChart extends ChartWidget
 {
     protected static ?string $heading = 'Supplier Payment';
 
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 7;
+
+    protected static ?string $maxHeight = '260px';
 
     protected function getData(): array
     {

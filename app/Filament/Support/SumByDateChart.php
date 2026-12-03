@@ -12,6 +12,8 @@ abstract class SumByDateChart extends ChartWidget
 {
     protected static string $datasetLabel = '';
 
+    protected static ?string $maxHeight = '260px';
+
     /**
      * @return array<string, float|int|string> [tanggal => jumlah]
      */

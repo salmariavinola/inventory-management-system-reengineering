@@ -7,7 +7,7 @@ use App\Models\Payment;
 
 class PaymentChart extends SumByDateChart
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 6;
 
     protected static ?string $heading = 'Payment Chart By Date';
 

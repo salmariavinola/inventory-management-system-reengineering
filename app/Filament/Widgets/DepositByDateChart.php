@@ -7,7 +7,7 @@ use App\Models\Deposit;
 
 class DepositByDateChart extends SumByDateChart
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 4;
 
     protected static ?string $heading = 'Deposit Chart By Date';
 
